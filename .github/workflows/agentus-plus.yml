@@ -1,0 +1,32 @@
+name: Agentus Plus same-world experiment
+
+on:
+  pull_request:
+    paths:
+      - "experiments/genesis/run_agentus_plus_comparison.py"
+      - ".github/workflows/agentus-plus.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      PYTHONPATH: src:.
+      HRM_COMPACT_ONLY: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run matched-seed comparison
+        run: python experiments/genesis/run_agentus_plus_comparison.py --days 180 --seed-count 4 --out agentus_plus_comparison.json
+      - name: Upload raw experiment results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: agentus-plus-same-world-results
+          path: agentus_plus_comparison.json
+          if-no-files-found: warn
